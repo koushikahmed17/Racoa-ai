@@ -1,0 +1,3763 @@
+{
+  "info": {
+    "name": "Raco AI - Complete API Collection",
+    "description": "Complete API collection for Raco AI E-commerce Platform with authentication, products, orders, payments (Stripe & bKash), and user management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.1.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test response structure",
+                  "pm.test(\"Response has success, message, and data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success', true);",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "});",
+                  "",
+                  "// Test user data",
+                  "pm.test(\"Response contains user and token\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('user');",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.expect(jsonData.data.user).to.have.property('id');",
+                  "    pm.expect(jsonData.data.user).to.have.property('email');",
+                  "    pm.expect(jsonData.data.user).to.not.have.property('password');",
+                  "});",
+                  "",
+                  "// Save token to environment",
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "    console.log(\"Token saved to collection variables\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user with name, email, and password. Returns user data and JWT token.\n\n**Rate Limited**: 5 requests per 15 minutes per IP.\n\n**Validations**:\n- Name: 2-100 characters\n- Email: Valid email format\n- Password: Minimum 6 characters"
+          },
+          "response": [
+            {
+              "name": "Success - User Registered",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"role\": \"USER\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImpvaG4uZG9lQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3MDQwNjcyMDAsImV4cCI6MTcwNjY1OTIwMH0.sample_token_signature\"\n  }\n}"
+            },
+            {
+              "name": "Error - Email Already Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"existing@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Email already registered\"\n}"
+            },
+            {
+              "name": "Error - Validation Failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"J\",\n  \"email\": \"invalid-email\",\n  \"password\": \"123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Name must be at least 2 characters long, Please provide a valid email address, Password must be at least 6 characters long\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test response structure",
+                  "pm.test(\"Response has token\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.expect(jsonData.data).to.have.property('user');",
+                  "});",
+                  "",
+                  "// Save token",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "    console.log(\"Token saved: \" + jsonData.data.token.substring(0, 20) + \"...\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password. Returns user data and JWT token.\n\n**Rate Limited**: 5 requests per 15 minutes per IP.\n\n**Seeded Test Accounts**:\n- Admin: `admin@raco.ai` / `admin123`\n- User: `user@raco.ai` / `user123`"
+          },
+          "response": [
+            {
+              "name": "Success - Login",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"role\": \"USER\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImpvaG4uZG9lQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3MDQwNjcyMDAsImV4cCI6MTcwNjY1OTIwMH0.sample_token_signature\"\n  }\n}"
+            },
+            {
+              "name": "Error - Invalid Credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"wrong@example.com\",\n  \"password\": \"wrongpassword\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Authentication endpoints for user registration and login"
+    },
+    {
+      "name": "User Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains user data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('email');",
+                  "    pm.expect(jsonData.data).to.have.property('name');",
+                  "    pm.expect(jsonData.data).to.have.property('role');",
+                  "});",
+                  "",
+                  "pm.test(\"Password not in response\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.not.have.property('password');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Get the authenticated user's profile information.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: User profile without password"
+          },
+          "response": [
+            {
+              "name": "Success - Get Profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"USER\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "Error - No Token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"No token provided\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Profile updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.message).to.include('updated');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Update the authenticated user's profile.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Allowed Fields**: name\n\n**Note**: Email and password cannot be updated through this endpoint"
+          },
+          "response": [
+            {
+              "name": "Success - Profile Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe Updated\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile updated successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"John Doe Updated\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"USER\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User profile management endpoints"
+    },
+    {
+      "name": "User Orders",
+      "item": [
+        {
+          "name": "Get My Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Orders have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        var order = jsonData.data[0];",
+                  "        pm.expect(order).to.have.property('id');",
+                  "        pm.expect(order).to.have.property('status');",
+                  "        pm.expect(order).to.have.property('total');",
+                  "        pm.expect(order).to.have.property('orderItems');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "orders"]
+            },
+            "description": "Get all orders for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: Array of orders with order items, products, and payment information\n\n**Authorization**: Users can only access their own orders"
+          },
+          "response": [
+            {
+              "name": "Success - Get Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "orders"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"order-uuid-1\",\n      \"userId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"status\": \"PENDING\",\n      \"subtotal\": \"999.99\",\n      \"tax\": \"99.99\",\n      \"total\": \"1099.98\",\n      \"shippingAddress\": \"123 Main St, City, Country\",\n      \"billingAddress\": \"123 Main St, City, Country\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\",\n      \"orderItems\": [\n        {\n          \"id\": \"item-uuid-1\",\n          \"orderId\": \"order-uuid-1\",\n          \"productId\": \"product-uuid-1\",\n          \"quantity\": 1,\n          \"price\": \"999.99\",\n          \"subtotal\": \"999.99\",\n          \"product\": {\n            \"id\": \"product-uuid-1\",\n            \"name\": \"iPhone 15 Pro\",\n            \"sku\": \"IPHONE-15-PRO\",\n            \"price\": \"999.99\"\n          }\n        }\n      ],\n      \"payment\": {\n        \"id\": \"payment-uuid-1\",\n        \"status\": \"COMPLETED\",\n        \"amount\": \"1099.98\",\n        \"provider\": \"STRIPE\"\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - No Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "orders"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User order management endpoints"
+    },
+    {
+      "name": "User Payments",
+      "item": [
+        {
+          "name": "Get My Payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Payments have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        var payment = jsonData.data[0];",
+                  "        pm.expect(payment).to.have.property('id');",
+                  "        pm.expect(payment).to.have.property('status');",
+                  "        pm.expect(payment).to.have.property('amount');",
+                  "        pm.expect(payment).to.have.property('provider');",
+                  "        pm.expect(payment).to.have.property('order');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "payments"]
+            },
+            "description": "Get all payments for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: Array of payments with order details and items\n\n**Authorization**: Users can only access their own payments"
+          },
+          "response": [
+            {
+              "name": "Success - Get Payments",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "payments"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payments retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"payment-uuid-1\",\n      \"orderId\": \"order-uuid-1\",\n      \"userId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"amount\": \"1099.98\",\n      \"currency\": \"USD\",\n      \"status\": \"COMPLETED\",\n      \"provider\": \"STRIPE\",\n      \"transactionId\": \"tx_1234567890\",\n      \"paymentMethod\": \"card\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:05:00.000Z\",\n      \"order\": {\n        \"id\": \"order-uuid-1\",\n        \"status\": \"CONFIRMED\",\n        \"total\": \"1099.98\",\n        \"orderItems\": [\n          {\n            \"id\": \"item-uuid-1\",\n            \"quantity\": 1,\n            \"price\": \"999.99\",\n            \"product\": {\n              \"id\": \"product-uuid-1\",\n              \"name\": \"iPhone 15 Pro\",\n              \"sku\": \"IPHONE-15-PRO\"\n            }\n          }\n        ]\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - No Payments",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "payments"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payments retrieved successfully\",\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User payment history endpoints"
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "API Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"API is running\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.message).to.include('running');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Check if the API is running and healthy.\n\n**Authentication**: Not required\n\n**Returns**: API status and timestamp"
+          },
+          "response": [
+            {
+              "name": "Success - API Healthy",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"API is running\",\n  \"timestamp\": \"2024-01-01T12:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "System health check endpoint"
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains products array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('products');",
+                  "    pm.expect(jsonData.data.products).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category ID",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search query",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all active products (public endpoint).\n\n**Authentication**: Not required\n\n**Query Parameters**:\n- `page` (optional): Page number (default: 1)\n- `limit` (optional): Items per page (default: 20)\n- `categoryId` (optional): Filter by category\n- `search` (optional): Search products by name/description\n\n**Returns**: Paginated list of active products"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains product data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('name');",
+                  "    pm.expect(jsonData.data).to.have.property('price');",
+                  "    pm.expect(jsonData.data).to.have.property('stock');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Get a single product by ID.\n\n**Authentication**: Not required\n\n**Returns**: Product details with category information"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by SKU",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/sku/:sku",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "sku", ":sku"],
+              "variable": [
+                {
+                  "key": "sku",
+                  "value": "IPHONE-15-PRO",
+                  "description": "Product SKU"
+                }
+              ]
+            },
+            "description": "Get a product by SKU.\n\n**Authentication**: Not required\n\n**Returns**: Product details"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=iphone&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "iphone",
+                  "description": "Search query (min 2 characters)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ]
+            },
+            "description": "Search products by name or description.\n\n**Authentication**: Not required\n\n**Query Parameters**:\n- `q` (required): Search query (minimum 2 characters)\n- `page` (optional): Page number\n- `limit` (optional): Items per page"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Product created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('sku');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"description\": \"Latest iPhone with advanced features\",\n  \"sku\": \"IPHONE-15-PRO\",\n  \"price\": 999.99,\n  \"stock\": 50,\n  \"status\": \"ACTIVE\",\n  \"categoryId\": null,\n  \"images\": [\"https://example.com/iphone-15-pro.jpg\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            },
+            "description": "Create a new product (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Required Fields**:\n- `name`: Product name (2-200 characters)\n- `sku`: Unique SKU (uppercase, alphanumeric, 3-50 characters)\n- `price`: Product price (positive number, max 9,999,999.99)\n\n**Optional Fields**:\n- `description`: Product description (max 2000 characters)\n- `stock`: Stock quantity (default: 0)\n- `status`: Product status (ACTIVE, INACTIVE, OUT_OF_STOCK, DISCONTINUED, DRAFT)\n- `categoryId`: Category UUID\n- `images`: Array of image URLs (max 10)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro Updated\",\n  \"price\": 1099.99,\n  \"stock\": 75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Update a product (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Note**: At least one field must be provided for update"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Delete a product (soft delete - sets status to INACTIVE).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Products (Admin View)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/admin/all?page=1&limit=20&status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "admin", "all"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Filter by status",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search query",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all products with admin filters (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Query Parameters**:\n- `page`, `limit`: Pagination\n- `status`: Filter by status (ACTIVE, INACTIVE, OUT_OF_STOCK, DISCONTINUED, DRAFT)\n- `categoryId`: Filter by category\n- `search`: Search products"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Low Stock Products (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/admin/low-stock?threshold=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "admin", "low-stock"],
+              "query": [
+                {
+                  "key": "threshold",
+                  "value": "10",
+                  "description": "Stock threshold (default: 10)"
+                }
+              ]
+            },
+            "description": "Get products with low stock (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Query Parameters**:\n- `threshold` (optional): Stock threshold (default: 10)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Stock (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/:id/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id", "stock"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Update product stock quantity (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Body**:\n- `quantity`: New stock quantity (integer)"
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Product (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id", "activate"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Activate a product (sets status to ACTIVE). Product must have stock > 0.\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Product management endpoints - Public and Admin routes"
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Order created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('totalAmount');",
+                  "    pm.expect(jsonData.data).to.have.property('status', 'PENDING');",
+                  "    pm.expect(jsonData.data).to.have.property('items');",
+                  "});",
+                  "",
+                  "// Save order ID for later use",
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"orderId\", jsonData.data.id);",
+                  "    console.log(\"Order ID saved: \" + jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"product-uuid-here\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"another-product-uuid\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Create a new order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Request Body**:\n- `items`: Array of order items\n  - `productId` (required): Product UUID\n  - `quantity` (required): Positive integer\n\n**Business Rules**:\n- Products must exist and be ACTIVE\n- Stock must be available for requested quantities\n- Prices are taken from database (not from client)\n- Order is created with status PENDING\n- Stock is NOT reduced (reduced after payment)\n\n**Returns**: Created order with calculated total amount"
+          },
+          "response": [
+            {
+              "name": "Success - Order Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"quantity\": 2\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"totalAmount\": 1999.98,\n    \"status\": \"PENDING\",\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:00:00.000Z\",\n    \"items\": [\n      {\n        \"id\": \"item-uuid-1\",\n        \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n        \"quantity\": 2,\n        \"price\": 999.99,\n        \"subtotal\": 1999.98,\n        \"product\": {\n          \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n          \"name\": \"iPhone 15 Pro\",\n          \"sku\": \"IPHONE-15-PRO\"\n        }\n      }\n    ],\n    \"user\": null,\n    \"payment\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Insufficient Stock",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"quantity\": 1000\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Insufficient stock for product iPhone 15 Pro. Available: 50, Requested: 1000\"\n}"
+            },
+            {
+              "name": "Error - Product Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"invalid-uuid\",\n      \"quantity\": 1\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"One or more products not found or inactive\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains orders and pagination\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('orders');",
+                  "    pm.expect(jsonData.data).to.have.property('pagination');",
+                  "    pm.expect(jsonData.data.orders).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (default: 20, max: 100)"
+                }
+              ]
+            },
+            "description": "Get all orders for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Query Parameters**:\n- `page` (optional): Page number (default: 1)\n- `limit` (optional): Items per page (default: 20, max: 100)\n\n**Authorization**: Users can only access their own orders\n\n**Returns**: Paginated list of orders with items and payment information"
+          },
+          "response": [
+            {
+              "name": "Success - Get Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"order-uuid-123\",\n        \"userId\": \"user-uuid-123\",\n        \"totalAmount\": 1999.98,\n        \"status\": \"PENDING\",\n        \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n        \"updatedAt\": \"2024-01-01T12:00:00.000Z\",\n        \"items\": [\n          {\n            \"id\": \"item-uuid-1\",\n            \"productId\": \"product-uuid-1\",\n            \"quantity\": 2,\n            \"price\": 999.99,\n            \"subtotal\": 1999.98,\n            \"product\": {\n              \"id\": \"product-uuid-1\",\n              \"name\": \"iPhone 15 Pro\",\n              \"sku\": \"IPHONE-15-PRO\"\n            }\n          }\n        ],\n        \"user\": null,\n        \"payment\": null\n      }\n    ],\n    \"pagination\": {\n      \"total\": 1,\n      \"page\": 1,\n      \"limit\": 20,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Order by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains order details\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('totalAmount');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('items');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}",
+                  "description": "Order ID (use {{orderId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Get order details by ID.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Authorization**: Users can only access their own orders\n\n**Returns**: Complete order details with items, products, and payment information"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Order status is CANCELED\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.status).to.equal('CANCELED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", ":id", "cancel"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}",
+                  "description": "Order ID (use {{orderId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Cancel an order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Business Rules**:\n- Only PENDING orders can be canceled\n- Cannot cancel PAID orders\n- Users can only cancel their own orders\n\n**Authorization**: Users can only cancel their own orders\n\n**Returns**: Updated order with status CANCELED"
+          },
+          "response": [
+            {
+              "name": "Success - Order Canceled",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/order-uuid-123/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "order-uuid-123", "cancel"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Order canceled successfully\",\n  \"data\": {\n    \"id\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"totalAmount\": 1999.98,\n    \"status\": \"CANCELED\",\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"items\": [],\n    \"user\": null,\n    \"payment\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Cannot Cancel Paid Order",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/paid-order-uuid/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "paid-order-uuid", "cancel"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Cannot cancel a paid order\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Order management endpoints - Create, view, and cancel orders"
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Initiate Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Payment initiated successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('payment');",
+                  "    pm.expect(jsonData.data).to.have.property('providerData');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('id');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('transactionId');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('status', 'PENDING');",
+                  "});",
+                  "",
+                  "// Save payment and transaction IDs for later use",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"paymentId\", jsonData.data.payment.id);",
+                  "    pm.collectionVariables.set(\"transactionId\", jsonData.data.payment.transactionId);",
+                  "    console.log(\"Payment ID saved: \" + jsonData.data.payment.id);",
+                  "    console.log(\"Transaction ID saved: \" + jsonData.data.payment.transactionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"provider\": \"STRIPE\",\n  \"metadata\": {}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/initiate",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "initiate"]
+            },
+            "description": "Initiate payment for an order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Request Body**:\n- `orderId` (required): Order UUID\n- `provider` (required): Payment provider (STRIPE or BKASH)\n- `metadata` (optional): Additional metadata object\n\n**Business Rules**:\n- Order must exist and belong to authenticated user\n- Order must be in PENDING status\n- Payment record is created with PENDING status\n- Returns provider-specific data (clientSecret for Stripe, paymentUrl for bKash)\n\n**Returns**: Payment record and provider-specific payment data"
+          },
+          "response": [
+            {
+              "name": "Success - Stripe Payment Initiated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-uuid-123\",\n  \"provider\": \"STRIPE\",\n  \"metadata\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment initiated successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"payment-uuid-123\",\n      \"orderId\": \"order-uuid-123\",\n      \"userId\": \"user-uuid-123\",\n      \"provider\": \"STRIPE\",\n      \"transactionId\": \"pi_1234567890\",\n      \"status\": \"PENDING\",\n      \"rawResponse\": null,\n      \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T12:00:00.000Z\"\n    },\n    \"providerData\": {\n      \"transactionId\": \"pi_1234567890\",\n      \"clientSecret\": \"pi_1234567890_secret_abc123\",\n      \"status\": \"requires_payment_method\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Success - bKash Payment Initiated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-uuid-123\",\n  \"provider\": \"BKASH\",\n  \"metadata\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment initiated successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"payment-uuid-123\",\n      \"orderId\": \"order-uuid-123\",\n      \"userId\": \"user-uuid-123\",\n      \"provider\": \"BKASH\",\n      \"transactionId\": \"TRX123456789\",\n      \"status\": \"PENDING\",\n      \"rawResponse\": null,\n      \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T12:00:00.000Z\"\n    },\n    \"providerData\": {\n      \"transactionId\": \"TRX123456789\",\n      \"paymentUrl\": \"https://checkout.bkash.com/payment/TRX123456789\",\n      \"status\": \"PENDING\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Error - Order Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"invalid-uuid\",\n  \"provider\": \"STRIPE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Order not found\"\n}"
+            },
+            {
+              "name": "Error - Payment Already Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-with-existing-payment\",\n  \"provider\": \"STRIPE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Payment already exists for this order\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Payment verified\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('transactionId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/verify/:transactionId",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "verify", ":transactionId"],
+              "variable": [
+                {
+                  "key": "transactionId",
+                  "value": "{{transactionId}}",
+                  "description": "Transaction ID from payment provider (use {{transactionId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Verify payment status with provider.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Process**:\n1. Queries payment provider for current status\n2. Updates payment status in database\n3. If successful, updates order status to PAID and reduces stock\n\n**Authorization**: Users can only verify their own payments\n\n**Returns**: Updated payment with current status"
+          },
+          "response": [
+            {
+              "name": "Success - Payment Verified (Success)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/verify/pi_1234567890",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "verify", "pi_1234567890"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified successfully\",\n  \"data\": {\n    \"id\": \"payment-uuid-123\",\n    \"orderId\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"provider\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"status\": \"SUCCESS\",\n    \"rawResponse\": {},\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"order\": {\n      \"id\": \"order-uuid-123\",\n      \"totalAmount\": 1999.98,\n      \"status\": \"PAID\"\n    },\n    \"user\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Payment by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains payment data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('transactionId');",
+                  "    pm.expect(jsonData.data).to.have.property('provider');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{paymentId}}",
+                  "description": "Payment ID (use {{paymentId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Get payment details by ID.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Authorization**: Users can only access their own payments\n\n**Returns**: Complete payment details with order information"
+          },
+          "response": [
+            {
+              "name": "Success - Get Payment",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/payment-uuid-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "payment-uuid-123"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment retrieved successfully\",\n  \"data\": {\n    \"id\": \"payment-uuid-123\",\n    \"orderId\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"provider\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"status\": \"SUCCESS\",\n    \"rawResponse\": {},\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"order\": {\n      \"id\": \"order-uuid-123\",\n      \"totalAmount\": 1999.98,\n      \"status\": \"PAID\"\n    },\n    \"user\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Unauthorized Access",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/other-user-payment-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "other-user-payment-id"]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You can only access your own payments\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Payment management endpoints - Initiate, verify, and manage payments using Strategy Pattern (Stripe, bKash)"
+    }
+  ]
+}
+
+
+
+
+
+    "name": "Raco AI - Complete API Collection",
+    "description": "Complete API collection for Raco AI E-commerce Platform with authentication, products, orders, payments (Stripe & bKash), and user management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.1.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test response structure",
+                  "pm.test(\"Response has success, message, and data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success', true);",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "});",
+                  "",
+                  "// Test user data",
+                  "pm.test(\"Response contains user and token\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('user');",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.expect(jsonData.data.user).to.have.property('id');",
+                  "    pm.expect(jsonData.data.user).to.have.property('email');",
+                  "    pm.expect(jsonData.data.user).to.not.have.property('password');",
+                  "});",
+                  "",
+                  "// Save token to environment",
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "    console.log(\"Token saved to collection variables\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user with name, email, and password. Returns user data and JWT token.\n\n**Rate Limited**: 5 requests per 15 minutes per IP.\n\n**Validations**:\n- Name: 2-100 characters\n- Email: Valid email format\n- Password: Minimum 6 characters"
+          },
+          "response": [
+            {
+              "name": "Success - User Registered",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"role\": \"USER\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImpvaG4uZG9lQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3MDQwNjcyMDAsImV4cCI6MTcwNjY1OTIwMH0.sample_token_signature\"\n  }\n}"
+            },
+            {
+              "name": "Error - Email Already Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"existing@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Email already registered\"\n}"
+            },
+            {
+              "name": "Error - Validation Failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"J\",\n  \"email\": \"invalid-email\",\n  \"password\": \"123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Name must be at least 2 characters long, Please provide a valid email address, Password must be at least 6 characters long\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test response status",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test response structure",
+                  "pm.test(\"Response has token\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "    pm.expect(jsonData.data).to.have.property('user');",
+                  "});",
+                  "",
+                  "// Save token",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+                  "    console.log(\"Token saved: \" + jsonData.data.token.substring(0, 20) + \"...\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password. Returns user data and JWT token.\n\n**Rate Limited**: 5 requests per 15 minutes per IP.\n\n**Seeded Test Accounts**:\n- Admin: `admin@raco.ai` / `admin123`\n- User: `user@raco.ai` / `user123`"
+          },
+          "response": [
+            {
+              "name": "Success - Login",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"password123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"role\": \"USER\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImpvaG4uZG9lQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3MDQwNjcyMDAsImV4cCI6MTcwNjY1OTIwMH0.sample_token_signature\"\n  }\n}"
+            },
+            {
+              "name": "Error - Invalid Credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"wrong@example.com\",\n  \"password\": \"wrongpassword\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid email or password\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Authentication endpoints for user registration and login"
+    },
+    {
+      "name": "User Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains user data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('email');",
+                  "    pm.expect(jsonData.data).to.have.property('name');",
+                  "    pm.expect(jsonData.data).to.have.property('role');",
+                  "});",
+                  "",
+                  "pm.test(\"Password not in response\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.not.have.property('password');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Get the authenticated user's profile information.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: User profile without password"
+          },
+          "response": [
+            {
+              "name": "Success - Get Profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"USER\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T00:00:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "Error - No Token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"No token provided\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Profile updated\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.message).to.include('updated');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Update the authenticated user's profile.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Allowed Fields**: name\n\n**Note**: Email and password cannot be updated through this endpoint"
+          },
+          "response": [
+            {
+              "name": "Success - Profile Updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe Updated\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile updated successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"John Doe Updated\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"USER\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User profile management endpoints"
+    },
+    {
+      "name": "User Orders",
+      "item": [
+        {
+          "name": "Get My Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Orders have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        var order = jsonData.data[0];",
+                  "        pm.expect(order).to.have.property('id');",
+                  "        pm.expect(order).to.have.property('status');",
+                  "        pm.expect(order).to.have.property('total');",
+                  "        pm.expect(order).to.have.property('orderItems');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "orders"]
+            },
+            "description": "Get all orders for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: Array of orders with order items, products, and payment information\n\n**Authorization**: Users can only access their own orders"
+          },
+          "response": [
+            {
+              "name": "Success - Get Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "orders"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"order-uuid-1\",\n      \"userId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"status\": \"PENDING\",\n      \"subtotal\": \"999.99\",\n      \"tax\": \"99.99\",\n      \"total\": \"1099.98\",\n      \"shippingAddress\": \"123 Main St, City, Country\",\n      \"billingAddress\": \"123 Main St, City, Country\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:00:00.000Z\",\n      \"orderItems\": [\n        {\n          \"id\": \"item-uuid-1\",\n          \"orderId\": \"order-uuid-1\",\n          \"productId\": \"product-uuid-1\",\n          \"quantity\": 1,\n          \"price\": \"999.99\",\n          \"subtotal\": \"999.99\",\n          \"product\": {\n            \"id\": \"product-uuid-1\",\n            \"name\": \"iPhone 15 Pro\",\n            \"sku\": \"IPHONE-15-PRO\",\n            \"price\": \"999.99\"\n          }\n        }\n      ],\n      \"payment\": {\n        \"id\": \"payment-uuid-1\",\n        \"status\": \"COMPLETED\",\n        \"amount\": \"1099.98\",\n        \"provider\": \"STRIPE\"\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - No Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "orders"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User order management endpoints"
+    },
+    {
+      "name": "User Payments",
+      "item": [
+        {
+          "name": "Get My Payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test(\"Payments have required fields\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data.length > 0) {",
+                  "        var payment = jsonData.data[0];",
+                  "        pm.expect(payment).to.have.property('id');",
+                  "        pm.expect(payment).to.have.property('status');",
+                  "        pm.expect(payment).to.have.property('amount');",
+                  "        pm.expect(payment).to.have.property('provider');",
+                  "        pm.expect(payment).to.have.property('order');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "payments"]
+            },
+            "description": "Get all payments for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Returns**: Array of payments with order details and items\n\n**Authorization**: Users can only access their own payments"
+          },
+          "response": [
+            {
+              "name": "Success - Get Payments",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "payments"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payments retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"payment-uuid-1\",\n      \"orderId\": \"order-uuid-1\",\n      \"userId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"amount\": \"1099.98\",\n      \"currency\": \"USD\",\n      \"status\": \"COMPLETED\",\n      \"provider\": \"STRIPE\",\n      \"transactionId\": \"tx_1234567890\",\n      \"paymentMethod\": \"card\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T00:05:00.000Z\",\n      \"order\": {\n        \"id\": \"order-uuid-1\",\n        \"status\": \"CONFIRMED\",\n        \"total\": \"1099.98\",\n        \"orderItems\": [\n          {\n            \"id\": \"item-uuid-1\",\n            \"quantity\": 1,\n            \"price\": \"999.99\",\n            \"product\": {\n              \"id\": \"product-uuid-1\",\n              \"name\": \"iPhone 15 Pro\",\n              \"sku\": \"IPHONE-15-PRO\"\n            }\n          }\n        ]\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "Success - No Payments",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "payments"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payments retrieved successfully\",\n  \"data\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User payment history endpoints"
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "API Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"API is running\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.message).to.include('running');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Check if the API is running and healthy.\n\n**Authentication**: Not required\n\n**Returns**: API status and timestamp"
+          },
+          "response": [
+            {
+              "name": "Success - API Healthy",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"API is running\",\n  \"timestamp\": \"2024-01-01T12:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "System health check endpoint"
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains products array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('products');",
+                  "    pm.expect(jsonData.data.products).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category ID",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search query",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all active products (public endpoint).\n\n**Authentication**: Not required\n\n**Query Parameters**:\n- `page` (optional): Page number (default: 1)\n- `limit` (optional): Items per page (default: 20)\n- `categoryId` (optional): Filter by category\n- `search` (optional): Search products by name/description\n\n**Returns**: Paginated list of active products"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains product data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('name');",
+                  "    pm.expect(jsonData.data).to.have.property('price');",
+                  "    pm.expect(jsonData.data).to.have.property('stock');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Get a single product by ID.\n\n**Authentication**: Not required\n\n**Returns**: Product details with category information"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by SKU",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/sku/:sku",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "sku", ":sku"],
+              "variable": [
+                {
+                  "key": "sku",
+                  "value": "IPHONE-15-PRO",
+                  "description": "Product SKU"
+                }
+              ]
+            },
+            "description": "Get a product by SKU.\n\n**Authentication**: Not required\n\n**Returns**: Product details"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=iphone&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "iphone",
+                  "description": "Search query (min 2 characters)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ]
+            },
+            "description": "Search products by name or description.\n\n**Authentication**: Not required\n\n**Query Parameters**:\n- `q` (required): Search query (minimum 2 characters)\n- `page` (optional): Page number\n- `limit` (optional): Items per page"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Product created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('sku');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"description\": \"Latest iPhone with advanced features\",\n  \"sku\": \"IPHONE-15-PRO\",\n  \"price\": 999.99,\n  \"stock\": 50,\n  \"status\": \"ACTIVE\",\n  \"categoryId\": null,\n  \"images\": [\"https://example.com/iphone-15-pro.jpg\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            },
+            "description": "Create a new product (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Required Fields**:\n- `name`: Product name (2-200 characters)\n- `sku`: Unique SKU (uppercase, alphanumeric, 3-50 characters)\n- `price`: Product price (positive number, max 9,999,999.99)\n\n**Optional Fields**:\n- `description`: Product description (max 2000 characters)\n- `stock`: Stock quantity (default: 0)\n- `status`: Product status (ACTIVE, INACTIVE, OUT_OF_STOCK, DISCONTINUED, DRAFT)\n- `categoryId`: Category UUID\n- `images`: Array of image URLs (max 10)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro Updated\",\n  \"price\": 1099.99,\n  \"stock\": 75\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Update a product (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Note**: At least one field must be provided for update"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Delete a product (soft delete - sets status to INACTIVE).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Products (Admin View)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/admin/all?page=1&limit=20&status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "admin", "all"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Filter by status",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search query",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get all products with admin filters (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Query Parameters**:\n- `page`, `limit`: Pagination\n- `status`: Filter by status (ACTIVE, INACTIVE, OUT_OF_STOCK, DISCONTINUED, DRAFT)\n- `categoryId`: Filter by category\n- `search`: Search products"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Low Stock Products (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/admin/low-stock?threshold=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "admin", "low-stock"],
+              "query": [
+                {
+                  "key": "threshold",
+                  "value": "10",
+                  "description": "Stock threshold (default: 10)"
+                }
+              ]
+            },
+            "description": "Get products with low stock (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Query Parameters**:\n- `threshold` (optional): Stock threshold (default: 10)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Stock (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/:id/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id", "stock"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Update product stock quantity (Admin only).\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)\n\n**Body**:\n- `quantity`: New stock quantity (integer)"
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Product (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/:id/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id", "activate"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "product-uuid-here",
+                  "description": "Product ID"
+                }
+              ]
+            },
+            "description": "Activate a product (sets status to ACTIVE). Product must have stock > 0.\n\n**Authentication**: Required (JWT Bearer token with ADMIN role)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Product management endpoints - Public and Admin routes"
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Order created successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('totalAmount');",
+                  "    pm.expect(jsonData.data).to.have.property('status', 'PENDING');",
+                  "    pm.expect(jsonData.data).to.have.property('items');",
+                  "});",
+                  "",
+                  "// Save order ID for later use",
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"orderId\", jsonData.data.id);",
+                  "    console.log(\"Order ID saved: \" + jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"product-uuid-here\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"another-product-uuid\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Create a new order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Request Body**:\n- `items`: Array of order items\n  - `productId` (required): Product UUID\n  - `quantity` (required): Positive integer\n\n**Business Rules**:\n- Products must exist and be ACTIVE\n- Stock must be available for requested quantities\n- Prices are taken from database (not from client)\n- Order is created with status PENDING\n- Stock is NOT reduced (reduced after payment)\n\n**Returns**: Created order with calculated total amount"
+          },
+          "response": [
+            {
+              "name": "Success - Order Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"quantity\": 2\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Order created successfully\",\n  \"data\": {\n    \"id\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"totalAmount\": 1999.98,\n    \"status\": \"PENDING\",\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:00:00.000Z\",\n    \"items\": [\n      {\n        \"id\": \"item-uuid-1\",\n        \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n        \"quantity\": 2,\n        \"price\": 999.99,\n        \"subtotal\": 1999.98,\n        \"product\": {\n          \"id\": \"550e8400-e29b-41d4-a716-446655440001\",\n          \"name\": \"iPhone 15 Pro\",\n          \"sku\": \"IPHONE-15-PRO\"\n        }\n      }\n    ],\n    \"user\": null,\n    \"payment\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Insufficient Stock",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440001\",\n      \"quantity\": 1000\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Insufficient stock for product iPhone 15 Pro. Available: 50, Requested: 1000\"\n}"
+            },
+            {
+              "name": "Error - Product Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"invalid-uuid\",\n      \"quantity\": 1\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"One or more products not found or inactive\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains orders and pagination\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('orders');",
+                  "    pm.expect(jsonData.data).to.have.property('pagination');",
+                  "    pm.expect(jsonData.data.orders).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (default: 20, max: 100)"
+                }
+              ]
+            },
+            "description": "Get all orders for the authenticated user.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Query Parameters**:\n- `page` (optional): Page number (default: 1)\n- `limit` (optional): Items per page (default: 20, max: 100)\n\n**Authorization**: Users can only access their own orders\n\n**Returns**: Paginated list of orders with items and payment information"
+          },
+          "response": [
+            {
+              "name": "Success - Get Orders",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Orders retrieved successfully\",\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"order-uuid-123\",\n        \"userId\": \"user-uuid-123\",\n        \"totalAmount\": 1999.98,\n        \"status\": \"PENDING\",\n        \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n        \"updatedAt\": \"2024-01-01T12:00:00.000Z\",\n        \"items\": [\n          {\n            \"id\": \"item-uuid-1\",\n            \"productId\": \"product-uuid-1\",\n            \"quantity\": 2,\n            \"price\": 999.99,\n            \"subtotal\": 1999.98,\n            \"product\": {\n              \"id\": \"product-uuid-1\",\n              \"name\": \"iPhone 15 Pro\",\n              \"sku\": \"IPHONE-15-PRO\"\n            }\n          }\n        ],\n        \"user\": null,\n        \"payment\": null\n      }\n    ],\n    \"pagination\": {\n      \"total\": 1,\n      \"page\": 1,\n      \"limit\": 20,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Order by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains order details\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('totalAmount');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('items');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}",
+                  "description": "Order ID (use {{orderId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Get order details by ID.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Authorization**: Users can only access their own orders\n\n**Returns**: Complete order details with items, products, and payment information"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Order status is CANCELED\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data.status).to.equal('CANCELED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", ":id", "cancel"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}",
+                  "description": "Order ID (use {{orderId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Cancel an order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Business Rules**:\n- Only PENDING orders can be canceled\n- Cannot cancel PAID orders\n- Users can only cancel their own orders\n\n**Authorization**: Users can only cancel their own orders\n\n**Returns**: Updated order with status CANCELED"
+          },
+          "response": [
+            {
+              "name": "Success - Order Canceled",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/order-uuid-123/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "order-uuid-123", "cancel"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Order canceled successfully\",\n  \"data\": {\n    \"id\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"totalAmount\": 1999.98,\n    \"status\": \"CANCELED\",\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"items\": [],\n    \"user\": null,\n    \"payment\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Cannot Cancel Paid Order",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/paid-order-uuid/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "paid-order-uuid", "cancel"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Cannot cancel a paid order\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Order management endpoints - Create, view, and cancel orders"
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Initiate Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Payment initiated successfully\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('payment');",
+                  "    pm.expect(jsonData.data).to.have.property('providerData');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('id');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('transactionId');",
+                  "    pm.expect(jsonData.data.payment).to.have.property('status', 'PENDING');",
+                  "});",
+                  "",
+                  "// Save payment and transaction IDs for later use",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"paymentId\", jsonData.data.payment.id);",
+                  "    pm.collectionVariables.set(\"transactionId\", jsonData.data.payment.transactionId);",
+                  "    console.log(\"Payment ID saved: \" + jsonData.data.payment.id);",
+                  "    console.log(\"Transaction ID saved: \" + jsonData.data.payment.transactionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"provider\": \"STRIPE\",\n  \"metadata\": {}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/initiate",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "initiate"]
+            },
+            "description": "Initiate payment for an order.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Request Body**:\n- `orderId` (required): Order UUID\n- `provider` (required): Payment provider (STRIPE or BKASH)\n- `metadata` (optional): Additional metadata object\n\n**Business Rules**:\n- Order must exist and belong to authenticated user\n- Order must be in PENDING status\n- Payment record is created with PENDING status\n- Returns provider-specific data (clientSecret for Stripe, paymentUrl for bKash)\n\n**Returns**: Payment record and provider-specific payment data"
+          },
+          "response": [
+            {
+              "name": "Success - Stripe Payment Initiated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-uuid-123\",\n  \"provider\": \"STRIPE\",\n  \"metadata\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment initiated successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"payment-uuid-123\",\n      \"orderId\": \"order-uuid-123\",\n      \"userId\": \"user-uuid-123\",\n      \"provider\": \"STRIPE\",\n      \"transactionId\": \"pi_1234567890\",\n      \"status\": \"PENDING\",\n      \"rawResponse\": null,\n      \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T12:00:00.000Z\"\n    },\n    \"providerData\": {\n      \"transactionId\": \"pi_1234567890\",\n      \"clientSecret\": \"pi_1234567890_secret_abc123\",\n      \"status\": \"requires_payment_method\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Success - bKash Payment Initiated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-uuid-123\",\n  \"provider\": \"BKASH\",\n  \"metadata\": {}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment initiated successfully\",\n  \"data\": {\n    \"payment\": {\n      \"id\": \"payment-uuid-123\",\n      \"orderId\": \"order-uuid-123\",\n      \"userId\": \"user-uuid-123\",\n      \"provider\": \"BKASH\",\n      \"transactionId\": \"TRX123456789\",\n      \"status\": \"PENDING\",\n      \"rawResponse\": null,\n      \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n      \"updatedAt\": \"2024-01-01T12:00:00.000Z\"\n    },\n    \"providerData\": {\n      \"transactionId\": \"TRX123456789\",\n      \"paymentUrl\": \"https://checkout.bkash.com/payment/TRX123456789\",\n      \"status\": \"PENDING\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Error - Order Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"invalid-uuid\",\n  \"provider\": \"STRIPE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Order not found\"\n}"
+            },
+            {
+              "name": "Error - Payment Already Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"order-with-existing-payment\",\n  \"provider\": \"STRIPE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/initiate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "initiate"]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Payment already exists for this order\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Payment verified\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('transactionId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/verify/:transactionId",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "verify", ":transactionId"],
+              "variable": [
+                {
+                  "key": "transactionId",
+                  "value": "{{transactionId}}",
+                  "description": "Transaction ID from payment provider (use {{transactionId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Verify payment status with provider.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Process**:\n1. Queries payment provider for current status\n2. Updates payment status in database\n3. If successful, updates order status to PAID and reduces stock\n\n**Authorization**: Users can only verify their own payments\n\n**Returns**: Updated payment with current status"
+          },
+          "response": [
+            {
+              "name": "Success - Payment Verified (Success)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/verify/pi_1234567890",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "verify", "pi_1234567890"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified successfully\",\n  \"data\": {\n    \"id\": \"payment-uuid-123\",\n    \"orderId\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"provider\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"status\": \"SUCCESS\",\n    \"rawResponse\": {},\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"order\": {\n      \"id\": \"order-uuid-123\",\n      \"totalAmount\": 1999.98,\n      \"status\": \"PAID\"\n    },\n    \"user\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Payment by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains payment data\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('status');",
+                  "    pm.expect(jsonData.data).to.have.property('transactionId');",
+                  "    pm.expect(jsonData.data).to.have.property('provider');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{paymentId}}",
+                  "description": "Payment ID (use {{paymentId}} variable or enter manually)"
+                }
+              ]
+            },
+            "description": "Get payment details by ID.\n\n**Authentication**: Required (JWT Bearer token)\n\n**Authorization**: Users can only access their own payments\n\n**Returns**: Complete payment details with order information"
+          },
+          "response": [
+            {
+              "name": "Success - Get Payment",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/payment-uuid-123",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "payment-uuid-123"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment retrieved successfully\",\n  \"data\": {\n    \"id\": \"payment-uuid-123\",\n    \"orderId\": \"order-uuid-123\",\n    \"userId\": \"user-uuid-123\",\n    \"provider\": \"STRIPE\",\n    \"transactionId\": \"pi_1234567890\",\n    \"status\": \"SUCCESS\",\n    \"rawResponse\": {},\n    \"createdAt\": \"2024-01-01T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-01T12:05:00.000Z\",\n    \"order\": {\n      \"id\": \"order-uuid-123\",\n      \"totalAmount\": 1999.98,\n      \"status\": \"PAID\"\n    },\n    \"user\": null\n  }\n}"
+            },
+            {
+              "name": "Error - Unauthorized Access",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/other-user-payment-id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payments", "other-user-payment-id"]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You can only access your own payments\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Payment management endpoints - Initiate, verify, and manage payments using Strategy Pattern (Stripe, bKash)"
+    }
+  ]
+}
+
+
+
+
